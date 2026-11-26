@@ -20,7 +20,7 @@ Fastvaren gir en Arduino-pinne bare til signalene den bruker. På EXP1 er det 5V
 
 ## Kobling til Mega
 
-Sketchen som kompileres er `BOARD_RAMPS_MEGA`. Disse tallene er Mega-pinner, koblet direkte fra skjermen.
+Sketchen som kompileres er `BOARD_MEGA`. Disse tallene er Mega-pinner, koblet direkte fra skjermen.
 
 | Signal | Mega |
 | --- | --- |

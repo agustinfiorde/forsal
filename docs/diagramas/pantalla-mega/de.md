@@ -20,7 +20,7 @@ Die Firmware vergibt einen Arduino-Pin nur an die Signale, die sie benutzt. An E
 
 ## Anschluss an den Mega
 
-Der kompilierte Sketch ist `BOARD_RAMPS_MEGA`. Diese Nummern sind Mega-Pins, direkt vom Display verdrahtet.
+Der kompilierte Sketch ist `BOARD_MEGA`. Diese Nummern sind Mega-Pins, direkt vom Display verdrahtet.
 
 | Signal | Mega |
 | --- | --- |

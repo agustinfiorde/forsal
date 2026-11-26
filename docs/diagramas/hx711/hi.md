@@ -17,7 +17,7 @@
 
 ## HX711 से Mega
 
-ये `forsal/forsal.ino` में `BOARD_RAMPS_MEGA` के पिन हैं।
+ये `forsal/forsal.ino` में `BOARD_MEGA` के पिन हैं।
 
 | HX711 टर्मिनल | Mega |
 | --- | --- |

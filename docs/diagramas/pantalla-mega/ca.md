@@ -20,7 +20,7 @@ El firmware només assigna un pin d'Arduino als senyals que fa servir. A EXP1 s�
 
 ## Connexió al Mega
 
-L'sketch compilat és `BOARD_RAMPS_MEGA`. Aquests números són pins del Mega, cablejats directament des de la pantalla.
+L'sketch compilat és `BOARD_MEGA`. Aquests números són pins del Mega, cablejats directament des de la pantalla.
 
 | Senyal | Mega |
 | --- | --- |

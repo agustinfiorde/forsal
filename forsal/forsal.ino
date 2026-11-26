@@ -20,7 +20,7 @@
   Forsal 1.0
   ----------
   Open firmware for a thesis jump-and-force meter.
-  Board: Arduino Mega 2560 on a RAMPS 1.4, 12864KBA ST7920 LCD,
+  Board: Arduino Mega 2560, 12864KBA ST7920 LCD wired directly,
   quadrature encoder, click, passive buzzer, contact mat, HX711 load cell.
 
   Navigation: the encoder moves the cursor or edits a value.
@@ -41,21 +41,11 @@
   language return to their defaults after power off. The correction
   factor is stored in the session only; it is not applied to jump height.
 
-  The RAMPS microSD socket is the laboratory copy (hardware SPI, chip
-  select D53, card detect D49, FAT16 or FAT32). Each force test writes
-  F#####.CSV, one row per HX711 sample, and S#####.CSV, one row per
-  second. t_ms is milliseconds since the click that started the test.
-  Columns are the signed raw count and the newtons from the current
-  formula, so a calibrated force platform can be lined up later and the
-  scale fitted again. Files already on the card are left in place.
-  With no card, the per-second EEPROM trace remains on the device.
-  Settings can erase the card when one is present. That asks for
-  confirmation, deletes the files in the root, and starts the next
-  test at F00001.CSV.
-  The on-screen graph uses the fine RAM trace of the last test, or the
-  stored per-second trace for an older one.
+  Force tests stay on the board. The per-second trace of the last four
+  tests is in EEPROM. The on-screen graph uses the fine RAM trace of
+  the last test, or the stored per-second trace for an older one.
 
-  The HX711 data pin is D4 and the clock pin is D5 (RAMPS servo header).
+  The HX711 data pin is D4 and the clock pin is D5, wired directly.
   The sensor is an S-type load cell, not a force plate. Calibration
   zeros it with no load, then uses a known mass. Guessing that mass
   only scales the newtons; it does not invert them. The HX711 count is
@@ -75,13 +65,13 @@
   per byte, 10 us between commands). Do not send that frame through
   U8g2's SPI; on the Mega it is too fast and the panel blanks.
 
-  Default board is BOARD_RAMPS_MEGA. Uno and ESP32 pin tables are
+  Default board is BOARD_MEGA. Uno and ESP32 pin tables are
   kept for reference and are not the wired hardware.
 
   The 12864KBA_V1.3 silkscreen numbers are rotated 180 degrees
   (printed "1" is standard pin 10). EXP1 and EXP2 are not swapped.
   Trust the connector notch, not the printed numbers.
-  With the original flat cables on RAMPS, no rewiring is required.
+  The display is wired directly to the Mega.
 
   Standard pins, notch down, pin 1 at the lower left:
 
@@ -95,17 +85,13 @@
   Confirm +5V and GND with a meter before powering the panel.
 */
 
-// One board at a time. The SD socket below exists only on RAMPS.
-#define BOARD_RAMPS_MEGA
+// One board at a time. The wired instrument is the Mega.
+#define BOARD_MEGA
 // #define BOARD_UNO
 // #define BOARD_ESP32
 
 #include <U8g2lib.h>
 #include <EEPROM.h>
-#if defined(BOARD_RAMPS_MEGA)
-#include <SPI.h>
-#include <SD.h>
-#endif
 
 // 0 = passive buzzer (this board, driven with tone()).
 // 1 = active buzzer (driven with a steady high level).
@@ -114,20 +100,18 @@
 // If the picture is upside down, use U8G2_R2.
 #define LCD_ROTATION U8G2_R0
 
-#if defined(BOARD_RAMPS_MEGA)
-  // RAMPS 1.4 / Mega 2560. D8-D10 are the MOSFET outputs; leave them free.
-  static const uint8_t PIN_LCD_SCK  = 23;  // EXP1-5  E / clock
-  static const uint8_t PIN_LCD_MOSI = 17;  // EXP1-3  RW / data
-  static const uint8_t PIN_LCD_CS   = 16;  // EXP1-4  RS / chip select
-  static const uint8_t PIN_EN_A     = 31;  // EXP2-3
-  static const uint8_t PIN_EN_B     = 33;  // EXP2-5
-  static const uint8_t PIN_CLICK    = 35;  // EXP1-2
-  static const uint8_t PIN_BEEPER   = 37;  // EXP1-1
+#if defined(BOARD_MEGA)
+  // Arduino Mega 2560. The display and the HX711 are wired directly.
+  static const uint8_t PIN_LCD_SCK  = 23;  // display CLK
+  static const uint8_t PIN_LCD_MOSI = 17;  // display DATA
+  static const uint8_t PIN_LCD_CS   = 16;  // display CS
+  static const uint8_t PIN_EN_A     = 31;  // encoder A
+  static const uint8_t PIN_EN_B     = 33;  // encoder B
+  static const uint8_t PIN_CLICK    = 35;  // click
+  static const uint8_t PIN_BEEPER   = 37;  // passive buzzer
   static const uint8_t PIN_CONTACT = 2;   // mat closes to GND, INT0
-  static const uint8_t PIN_HX_DT   = 4;   // HX711 DOUT, RAMPS servo D4
-  static const uint8_t PIN_HX_SCK  = 5;   // HX711 PD_SCK, RAMPS servo D5
-  static const uint8_t PIN_SD_CS     = 53;  // RAMPS microSD, hardware SPI
-  static const uint8_t PIN_SD_DETECT = 49;  // LOW while a card is inserted
+  static const uint8_t PIN_HX_DT   = 4;   // HX711 DOUT
+  static const uint8_t PIN_HX_SCK  = 5;   // HX711 PD_SCK
 
 #elif defined(BOARD_UNO)
   // Suggested direct wiring for an Arduino Uno.
@@ -159,7 +143,7 @@
   static const uint8_t PIN_HX_SCK  = 14;
 
 #else
-  #error "Define BOARD_RAMPS_MEGA, BOARD_UNO, or BOARD_ESP32"
+  #error "Define BOARD_MEGA, BOARD_UNO, or BOARD_ESP32"
 #endif
 
 // U8g2 only fills the RAM frame. Its SPI is not used: on the Mega that
@@ -171,7 +155,7 @@ U8G2_ST7920_128X64_F_SW_SPI u8g2(
 // Marlin pause between command bytes (U8G_DELAY).
 static const uint8_t ST7920_PAUSE_US = 10;
 
-#if defined(BOARD_RAMPS_MEGA)
+#if defined(BOARD_MEGA)
   // Mega: D23 = PA1 (clock), D17 = PH0 (data), D16 = PH1 (CS). Same as Marlin WRITE().
   static void st7920Clk(bool high) { if (high) PORTA |= (1 << PA1); else PORTA &= ~(1 << PA1); }
   static void st7920Dat(bool high) { if (high) PORTH |= (1 << PH0); else PORTH &= ~(1 << PH0); }
@@ -659,8 +643,7 @@ static bool calMiss = false;
 static uint8_t mounts = 1;
 
 // Per-second trace of the force test in progress. Four finished traces
-// stay in EEPROM; a fifth replaces the oldest. The SD card, when it is
-// mounted, also stores every HX711 sample for the laboratory comparison.
+// stay in EEPROM. A fifth replaces the oldest.
 static const uint8_t SEC_SLOTS = 4;
 static const uint8_t SEC_MAX = 60;
 static const int SEC_REC = 14;
@@ -678,10 +661,6 @@ static uint8_t secUsed = 0;
 static uint8_t secNext = 0;
 static uint16_t sdSeq = 0;
 static bool sdReady = false;
-static bool sdLogging = false;
-static bool sdWrote = false;
-static bool sdForced = false;
-static int8_t sdAnnounced = -1;
 
 struct SecHead {
   uint16_t order;
@@ -800,8 +779,6 @@ void readSerial() {
     } else if (c == 'i' || c == 'I') {
       encDir = -encDir;
       Serial.println(encDir > 0 ? F("sentido +") : F("sentido -"));
-    } else if (c == 's' || c == 'S') {
-      sdInit(true);
     }
   }
 }
@@ -2510,212 +2487,28 @@ static uint16_t secPeakAt(uint8_t slot, uint8_t i) {
   return peak;
 }
 
-#if defined(BOARD_RAMPS_MEGA)
-static File sdLog;
-
-static bool sdDetect() {
-  pinMode(PIN_SD_DETECT, INPUT_PULLUP);
-  delayMicroseconds(200);
-  return digitalRead(PIN_SD_DETECT) == LOW;
-}
-
-static void sdWriteHeader(File& f, uint16_t order) {
-  f.println(F("# Forsal force log"));
-  f.print(F("# seq="));
-  f.println(sdSeq);
-  f.print(F("# order="));
-  f.println(order);
-  f.print(F("# g_milli="));
-  f.println(gMilli);
-  f.print(F("# mounts="));
-  f.println(mounts);
-  f.print(F("# offset="));
-  f.println(cellOffset);
-  f.print(F("# counts_per_kg="));
-  f.println(countsPerKg);
-  f.print(F("# cal_deci_kg="));
-  f.println(calDeciKg);
-  f.print(F("# duration_s="));
-  f.println(forceSeconds);
-  f.println(F("# N = abs(raw-offset)/abs(counts_per_kg) * g_milli/1000 * mounts"));
-  f.println(F("# offset is the zero taken at the click that started this test"));
-  f.println(F("# raw is the signed HX711 count; fit the platform against raw"));
-  f.println(F("# t_ms is milliseconds since the click that started this test"));
-  f.println(F("# align both records on one sharp load that appears in each"));
-}
-
-static char* sdName(char* dst, size_t n, char kind) {
-  snprintf(dst, n, "%c%05u.CSV", kind, (unsigned)sdSeq);
-  return dst;
-}
-#endif
-
 static void sdAnnounce(int8_t state) {
-  if (sdAnnounced == state) return;
-  sdAnnounced = state;
-  if (state == 1) Serial.println(F("sd=ok"));
-  else if (state == 2) Serial.println(F("sd=fail"));
-  else Serial.println(F("sd=none"));
+  (void)state;
 }
 
 static void sdInit(bool ignoreDetect) {
-#if defined(BOARD_RAMPS_MEGA)
-  if (sdLogging) return;
-  if (!ignoreDetect && !sdDetect()) {
-    // A serial 's' mount stays up when the detect pin is unwired.
-    if (sdForced) return;
-    sdReady = false;
-    sdAnnounce(0);
-    return;
-  }
-  if (sdReady && !ignoreDetect) return;
-  pinMode(PIN_SD_CS, OUTPUT);
-  digitalWrite(PIN_SD_CS, HIGH);
-  sdReady = SD.begin(PIN_SD_CS);
-  if (sdReady) {
-    if (ignoreDetect) sdForced = true;
-    sdAnnounce(1);
-  } else {
-    sdForced = false;
-    sdAnnounce(2);
-  }
-#else
   (void)ignoreDetect;
   sdReady = false;
   sdAnnounce(0);
-#endif
 }
 
 static void sdAbortLog() {
-#if defined(BOARD_RAMPS_MEGA)
-  bool drop = sdLogging;
-  if (sdLogging) {
-    sdLog.close();
-    sdLogging = false;
-  }
-  if (drop && sdSeq != 0) {
-    char name[13];
-    SD.remove(sdName(name, sizeof(name), 'F'));
-  }
-#endif
-  sdWrote = false;
 }
 
-// Erases every file in the root and restarts the log numbers at 1.
-// The card keeps its existing FAT; this is the device's format.
 static bool formatSd() {
-#if defined(BOARD_RAMPS_MEGA)
-  if (!sdReady) return false;
-  if (sdLogging) sdAbortLog();
-  u8g2.clearBuffer();
-  u8g2.setFont(u8g2_font_6x12_tf);
-  drawBar(tr(TX_FORMAT));
-  u8g2.setDrawColor(1);
-  u8g2.drawUTF8(4, 36, "...");
-  st7920SendFrame();
-  uint16_t last = sdSeq;
-  if (last > 200) last = 200;
-  for (uint16_t i = 1; i <= last; i++) {
-    char name[13];
-    snprintf(name, sizeof(name), "F%05u.CSV", (unsigned)i);
-    SD.remove(name);
-    snprintf(name, sizeof(name), "S%05u.CSV", (unsigned)i);
-    SD.remove(name);
-  }
-  uint8_t guard = 0;
-  while (guard < 200) {
-    File root = SD.open("/");
-    if (!root) return false;
-    File entry = root.openNextFile();
-    if (!entry) {
-      root.close();
-      break;
-    }
-    char name[20];
-    strncpy(name, entry.name(), sizeof(name) - 1);
-    name[sizeof(name) - 1] = 0;
-    bool dir = entry.isDirectory();
-    entry.close();
-    root.close();
-    if (dir) break;
-    char* leaf = name;
-    if (leaf[0] == '/') leaf++;
-    if (leaf[0] == 0 || !SD.remove(leaf)) break;
-    guard++;
-  }
-  sdSeq = 0;
-  saveSecDir();
-  return true;
-#else
   return false;
-#endif
 }
 
 static void sdStartLog() {
-  sdWrote = false;
-#if defined(BOARD_RAMPS_MEGA)
-  if (sdLogging) sdAbortLog();
-  if (!sdReady) return;
-  uint16_t next = (uint16_t)(sdSeq + 1);
-  if (next == 0) next = 1;
-  sdSeq = next;
-  saveSecDir();
-  char name[13];
-  SD.remove(sdName(name, sizeof(name), 'F'));
-  sdLog = SD.open(name, FILE_WRITE);
-  if (!sdLog) {
-    sdReady = false;
-    sdForced = false;
-    sdAnnounce(2);
-    return;
-  }
-  uint16_t order = (forceOrder < 65535) ? (uint16_t)(forceOrder + 1) : forceOrder;
-  sdWriteHeader(sdLog, order);
-  sdLog.println(F("t_ms,raw,N"));
-  sdLog.flush();
-  sdLogging = true;
-  Serial.print(F("sd_file="));
-  Serial.println(name);
-#else
-  (void)0;
-#endif
 }
 
 static void sdFinishLog(uint16_t order) {
-#if defined(BOARD_RAMPS_MEGA)
-  if (!sdLogging) {
-    sdWrote = false;
-    return;
-  }
-  sdLog.flush();
-  sdLog.close();
-  sdLogging = false;
-  sdWrote = true;
-  char name[13];
-  SD.remove(sdName(name, sizeof(name), 'S'));
-  File sec = SD.open(name, FILE_WRITE);
-  if (!sec) {
-    Serial.println(F("sd=second file fail"));
-    return;
-  }
-  sdWriteHeader(sec, order);
-  sec.println(F("sec,n,mean_raw,raw_at_peak,mean_N,peak_N"));
-  for (uint8_t i = 0; i < secUsed; i++) {
-    char b[64];
-    snprintf(b, sizeof(b), "%u,%u,%ld,%ld,%u,%u",
-             (unsigned)i, (unsigned)secSamples[i],
-             (long)secMeanRaw[i], (long)secPeakRaw[i],
-             (unsigned)secMeanN[i], (unsigned)secPeakN[i]);
-    sec.println(b);
-  }
-  sec.flush();
-  sec.close();
-  Serial.print(F("sd_second="));
-  Serial.println(name);
-#else
   (void)order;
-  sdWrote = false;
-#endif
 }
 
 static void resetSecAcc() {
@@ -2750,9 +2543,6 @@ static void commitSecond(uint8_t sec) {
   secMeanRaw[sec] = secAccSumRaw / (int32_t)secAccN;
   secPeakRaw[sec] = secAccPeakRaw;
   if ((uint8_t)(sec + 1) > secUsed) secUsed = (uint8_t)(sec + 1);
-#if defined(BOARD_RAMPS_MEGA)
-  if (sdLogging) sdLog.flush();
-#endif
   resetSecAcc();
 }
 
@@ -2775,20 +2565,6 @@ static void noteSecond(uint16_t n, int32_t raw, uint32_t elapsed) {
     secAccPeakRaw = raw;
   }
   secAccSumRaw += raw;
-#if defined(BOARD_RAMPS_MEGA)
-  if (sdLogging) {
-    char b[40];
-    snprintf(b, sizeof(b), "%lu,%ld,%u",
-             (unsigned long)elapsed, (long)raw, (unsigned)n);
-    if (sdLog.println(b) == 0) {
-      sdLog.close();
-      sdLogging = false;
-      sdReady = false;
-      sdForced = false;
-      sdAnnounce(2);
-    }
-  }
-#endif
 }
 
 static void clearForceHistory() {
@@ -3284,12 +3060,6 @@ static uint16_t forceSecondsLeft() {
 
 static void drawForceBar(const char* titulo) {
   drawBar(titulo);
-  const char* mark = 0;
-  if (cellPhase == CELL_RESULT) mark = sdWrote ? "SD" : "SD?";
-  else mark = sdReady ? "SD" : "SD?";
-  u8g2.setDrawColor(0);
-  u8g2.drawUTF8(mark[2] == 0 ? 110 : 100, 12, mark);
-  u8g2.setDrawColor(1);
 }
 
 static void drawCellTest() {
@@ -3575,7 +3345,7 @@ void setup() {
   Serial.println(F("Forsal 1.0"));
   Serial.println(F("Turn: cursor or value. Click: enter."));
   Serial.println(F("Long click: back or cancel."));
-  Serial.println(F("Serial: 'b' beep, 'i' encoder, 's' SD."));
+  Serial.println(F("Serial: 'b' beep, 'i' encoder."));
   sdInit(false);
 
   // At 4.2 V the startup beep can reset the ST7920.

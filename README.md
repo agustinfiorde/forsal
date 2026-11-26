@@ -19,7 +19,7 @@
 
 Firmware de la tesis: medidor de salto y de fuerza.
 
-Placa Arduino Mega 2560 sobre RAMPS 1.4, pantalla 12864 (ST7920), encoder, buzzer, colchoneta de contacto y celda de carga HX711.
+Placa Arduino Mega 2560, pantalla 12864 (ST7920), encoder, buzzer, colchoneta de contacto y celda de carga HX711.
 
 La altura del salto sale solo del tiempo de vuelo y de g:
 
@@ -46,7 +46,7 @@ forsal/
 
 Para abrir el firmware: Arduino IDE → Archivo → Abrir → `forsal/forsal.ino`.
 
-Biblioteca externa: [U8g2](https://github.com/olikraus/U8g2). `EEPROM`, `SPI` y `SD` vienen con el núcleo de Arduino para Mega.
+Biblioteca externa: [U8g2](https://github.com/olikraus/U8g2). `EEPROM` viene con el núcleo de Arduino para Mega.
 
 Para sumar otro programa:
 
@@ -56,7 +56,7 @@ Para sumar otro programa:
 
 ## Hardware de referencia
 
-La pantalla y el HX711 se cablean directo al Arduino. El sketch compilado usa los pines del Mega (`BOARD_RAMPS_MEGA`). El Uno está en el código como cableado de referencia (`BOARD_UNO`).
+La pantalla y el HX711 se cablean directo al Arduino. El sketch compilado usa los pines del Mega (`BOARD_MEGA`). El Uno está en el código como cableado de referencia (`BOARD_UNO`).
 
 - Pantalla 12864 al Mega: [docs/diagramas/pantalla-mega](docs/diagramas/pantalla-mega/)
 - Pantalla 12864 al Uno: [docs/diagramas/pantalla-uno](docs/diagramas/pantalla-uno/)

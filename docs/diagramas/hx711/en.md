@@ -17,7 +17,7 @@ The firmware does not name the wire colors. The legend printed on the cell wins.
 
 ## HX711 to the Mega
 
-These are the `BOARD_RAMPS_MEGA` pins in `forsal/forsal.ino`.
+These are the `BOARD_MEGA` pins in `forsal/forsal.ino`.
 
 | HX711 terminal | Mega |
 | --- | --- |

@@ -20,7 +20,7 @@ Le firmware n'attribue une broche Arduino qu'aux signaux qu'il utilise. Sur EXP1
 
 ## Connexion au Mega
 
-Le sketch compilé est `BOARD_RAMPS_MEGA`. Ces numéros sont des broches du Mega, câblées directement depuis l'écran.
+Le sketch compilé est `BOARD_MEGA`. Ces numéros sont des broches du Mega, câblées directement depuis l'écran.
 
 | Signal | Mega |
 | --- | --- |

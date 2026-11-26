@@ -20,7 +20,7 @@ El firmware solo asigna pin de Arduino a las señales que usa. En EXP1 son 5V, G
 
 ## Conexión al Mega
 
-El sketch compilado es `BOARD_RAMPS_MEGA`. Esos números son pines del Mega, cableados directo desde la pantalla.
+El sketch compilado es `BOARD_MEGA`. Esos números son pines del Mega, cableados directo desde la pantalla.
 
 | Señal | Mega |
 | --- | --- |

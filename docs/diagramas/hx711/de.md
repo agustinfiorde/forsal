@@ -17,7 +17,7 @@ Die Firmware benennt die Kabelfarben nicht. Es gilt der Aufdruck der Zelle. Die 
 
 ## HX711 zum Mega
 
-Das sind die Pins von `BOARD_RAMPS_MEGA` in `forsal/forsal.ino`.
+Das sind die Pins von `BOARD_MEGA` in `forsal/forsal.ino`.
 
 | HX711-Klemme | Mega |
 | --- | --- |

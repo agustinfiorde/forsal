@@ -17,7 +17,7 @@ Le firmware ne nomme pas les couleurs du câble. C'est le marquage de la cellule
 
 ## HX711 vers le Mega
 
-Ce sont les broches de `BOARD_RAMPS_MEGA` dans `forsal/forsal.ino`.
+Ce sont les broches de `BOARD_MEGA` dans `forsal/forsal.ino`.
 
 | Borne du HX711 | Mega |
 | --- | --- |

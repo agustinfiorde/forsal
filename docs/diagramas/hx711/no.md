@@ -17,7 +17,7 @@ Fastvaren navngir ikke ledningsfargene. Merkingen på cellen gjelder. Vanlig far
 
 ## HX711 til Mega
 
-Dette er pinnene til `BOARD_RAMPS_MEGA` i `forsal/forsal.ino`.
+Dette er pinnene til `BOARD_MEGA` i `forsal/forsal.ino`.
 
 | HX711-terminal | Mega |
 | --- | --- |

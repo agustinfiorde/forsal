@@ -17,7 +17,7 @@ El firmware no nombra los colores del cable. En el módulo manda la serigrafía 
 
 ## HX711 al Mega
 
-Estos son los pines de `BOARD_RAMPS_MEGA` en `forsal/forsal.ino`.
+Estos son los pines de `BOARD_MEGA` en `forsal/forsal.ino`.
 
 | Terminal del HX711 | Mega |
 | --- | --- |

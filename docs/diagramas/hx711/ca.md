@@ -17,7 +17,7 @@ El firmware no anomena els colors del cable. Mana la serigrafia de la cèl·lula
 
 ## HX711 al Mega
 
-Aquests són els pins de `BOARD_RAMPS_MEGA` a `forsal/forsal.ino`.
+Aquests són els pins de `BOARD_MEGA` a `forsal/forsal.ino`.
 
 | Terminal de l'HX711 | Mega |
 | --- | --- |

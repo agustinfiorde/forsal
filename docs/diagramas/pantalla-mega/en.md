@@ -20,7 +20,7 @@ The firmware assigns an Arduino pin only to the signals it uses. On EXP1 those a
 
 ## Connection to the Mega
 
-The compiled sketch is `BOARD_RAMPS_MEGA`. These numbers are Mega pins, wired directly from the display.
+The compiled sketch is `BOARD_MEGA`. These numbers are Mega pins, wired directly from the display.
 
 | Signal | Mega |
 | --- | --- |
