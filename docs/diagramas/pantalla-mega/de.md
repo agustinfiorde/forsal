@@ -36,6 +36,30 @@ Der kompilierte Sketch ist `BOARD_MEGA`. Diese Nummern sind Mega-Pins, direkt vo
 
 SCK, SS, MOSI, MISO, RST und SD bleiben am Stecker und werden nicht an den Mega geführt.
 
+## Zelle zum HX711
+
+Die Zelle ist eine S-Type. Die Firmware liest Kanal A des HX711 mit Verstärkung 128. B+ und B− werden nicht benutzt.
+
+Die Firmware benennt die Kabelfarben nicht. Es gilt der Aufdruck der Zelle. Die üblichen Farben dieser Zellen, wenn keine andere Beschriftung dabei ist, stehen unten.
+
+| Übliches Kabel | HX711-Klemme |
+| --- | --- |
+| Rot | E+ |
+| Schwarz | E− |
+| Grün | A+ |
+| Weiß | A− |
+
+## HX711 zum Mega
+
+Das sind die Pins von `BOARD_MEGA` in `forsal/forsal.ino`.
+
+| HX711-Klemme | Mega |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | D4 |
+| SCK (PD_SCK) | D5 |
+
 ## Anschluss an den Uno
 
 `BOARD_UNO` steht im Code als Referenzverdrahtung. Der Sketch, der heute kompiliert, ist der des Mega. Für diese Tabelle darf nur `BOARD_UNO` aktiv sein.
@@ -53,3 +77,14 @@ SCK, SS, MOSI, MISO, RST und SD bleiben am Stecker und werden nicht an den Mega 
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST und SD werden auch nicht an den Uno geführt. Diese Fassung enthält keine microSD.
+
+## HX711 zum Uno
+
+Dieselbe Zelle und dieselben Klemmen des Moduls. Die Pins sind die von `BOARD_UNO`.
+
+| HX711-Klemme | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |

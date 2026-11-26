@@ -36,6 +36,30 @@ Sketchen som kompileres er `BOARD_MEGA`. Disse tallene er Mega-pinner, koblet di
 
 SCK, SS, MOSI, MISO, RST og SD blir på kontakten og kobles ikke til Mega.
 
+## Celle til HX711
+
+Cellen er av S-type. Fastvaren leser kanal A på HX711, med forsterkning 128. B+ og B− brukes ikke.
+
+Fastvaren navngir ikke ledningsfargene. Merkingen på cellen gjelder. Vanlig fargebruk for disse cellene, når cellen ikke har en annen merking, står under.
+
+| Vanlig ledning | HX711-terminal |
+| --- | --- |
+| Rød | E+ |
+| Svart | E− |
+| Grønn | A+ |
+| Hvit | A− |
+
+## HX711 til Mega
+
+Dette er pinnene til `BOARD_MEGA` i `forsal/forsal.ino`.
+
+| HX711-terminal | Mega |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | D4 |
+| SCK (PD_SCK) | D5 |
+
 ## Kobling til Uno
 
 `BOARD_UNO` ligger i koden som en referansekobling. Sketchen som kompileres i dag er Mega-versjonen. For å bruke denne tabellen, la bare `BOARD_UNO` stå aktiv.
@@ -53,3 +77,14 @@ SCK, SS, MOSI, MISO, RST og SD blir på kontakten og kobles ikke til Mega.
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST og SD kobles heller ikke til Uno. Denne kompileringen har ikke microSD.
+
+## HX711 til Uno
+
+Samme celle og samme terminaler på modulen. Pinnene er de i `BOARD_UNO`.
+
+| HX711-terminal | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |

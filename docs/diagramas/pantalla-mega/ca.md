@@ -36,6 +36,30 @@ L'sketch compilat és `BOARD_MEGA`. Aquests números són pins del Mega, cableja
 
 SCK, SS, MOSI, MISO, RST i SD queden al connector i no es cablegen al Mega.
 
+## Cèl·lula a l'HX711
+
+La cèl·lula és de tipus S. El firmware llegeix el canal A de l'HX711, amb guany 128. B+ i B− no es fan servir.
+
+El firmware no anomena els colors del cable. Mana la serigrafia de la cèl·lula. La convenció habitual d'aquestes cèl·lules, si no porta una altra llegenda, és la de sota.
+
+| Cable habitual | Terminal de l'HX711 |
+| --- | --- |
+| Vermell | E+ |
+| Negre | E− |
+| Verd | A+ |
+| Blanc | A− |
+
+## HX711 al Mega
+
+Aquests són els pins de `BOARD_MEGA` a `forsal/forsal.ino`.
+
+| Terminal de l'HX711 | Mega |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | D4 |
+| SCK (PD_SCK) | D5 |
+
 ## Connexió a l'Uno
 
 `BOARD_UNO` és al codi com a cablejat de referència. L'sketch que es compila avui és el del Mega. Per fer servir aquesta taula, deixa actiu només `BOARD_UNO`.
@@ -53,3 +77,14 @@ SCK, SS, MOSI, MISO, RST i SD queden al connector i no es cablegen al Mega.
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST i SD tampoc es cablegen a l'Uno. Aquesta compilació no inclou la microSD.
+
+## HX711 a l'Uno
+
+La mateixa cèl·lula i els mateixos terminals del mòdul. Els pins són els de `BOARD_UNO`.
+
+| Terminal de l'HX711 | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |

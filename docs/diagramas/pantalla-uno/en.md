@@ -35,3 +35,27 @@ The firmware assigns an Arduino pin only to the signals it uses. On EXP1 those a
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST, and SD stay on the connector and are not wired to the Uno. This build does not include the microSD.
+
+## Cell to the HX711
+
+The cell is an S-type. The firmware reads HX711 channel A at gain 128. B+ and B− are not used.
+
+The firmware does not name the wire colors. The legend printed on the cell wins. The usual colors for these cells, when the cell has no other legend, are below.
+
+| Usual wire | HX711 terminal |
+| --- | --- |
+| Red | E+ |
+| Black | E− |
+| Green | A+ |
+| White | A− |
+
+## HX711 to the Uno
+
+The pins are those of `BOARD_UNO`.
+
+| HX711 terminal | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |

@@ -36,6 +36,30 @@ O sketch compilado é `BOARD_MEGA`. Esses números são pinos do Mega, ligados d
 
 SCK, SS, MOSI, MISO, RST e SD ficam no conector e não são ligados ao Mega.
 
+## Célula ao HX711
+
+A célula é do tipo S. O firmware lê o canal A do HX711, com ganho 128. B+ e B− não são usados.
+
+O firmware não nomeia as cores do cabo. Manda a serigrafia da célula. A convenção habitual destas células, se não houver outra legenda, é a de baixo.
+
+| Cabo habitual | Terminal do HX711 |
+| --- | --- |
+| Vermelho | E+ |
+| Preto | E− |
+| Verde | A+ |
+| Branco | A− |
+
+## HX711 ao Mega
+
+Estes são os pinos de `BOARD_MEGA` em `forsal/forsal.ino`.
+
+| Terminal do HX711 | Mega |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | D4 |
+| SCK (PD_SCK) | D5 |
+
 ## Ligação ao Uno
 
 `BOARD_UNO` está no código como ligação de referência. O sketch que compila hoje é o do Mega. Para usar esta tabela, deixe ativo só `BOARD_UNO`.
@@ -53,3 +77,14 @@ SCK, SS, MOSI, MISO, RST e SD ficam no conector e não são ligados ao Mega.
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST e SD também não são ligados ao Uno. Esta compilação não inclui o microSD.
+
+## HX711 ao Uno
+
+A mesma célula e os mesmos terminais do módulo. Os pinos são os de `BOARD_UNO`.
+
+| Terminal do HX711 | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |

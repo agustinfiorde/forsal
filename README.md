@@ -58,6 +58,5 @@ Para sumar otro programa:
 
 La pantalla y el HX711 se cablean directo al Arduino. El sketch compilado usa los pines del Mega (`BOARD_MEGA`). El Uno está en el código como cableado de referencia (`BOARD_UNO`).
 
-- Pantalla 12864 al Mega: [docs/diagramas/pantalla-mega](docs/diagramas/pantalla-mega/)
-- Pantalla 12864 al Uno: [docs/diagramas/pantalla-uno](docs/diagramas/pantalla-uno/)
-- Celda de carga, HX711 y Mega: [docs/diagramas/hx711](docs/diagramas/hx711/)
+- Pantalla y HX711 al Mega: [docs/diagramas/pantalla-mega](docs/diagramas/pantalla-mega/)
+- Pantalla y HX711 al Uno: [docs/diagramas/pantalla-uno](docs/diagramas/pantalla-uno/)

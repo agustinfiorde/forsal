@@ -36,6 +36,30 @@ Le sketch compilé est `BOARD_MEGA`. Ces numéros sont des broches du Mega, câb
 
 SCK, SS, MOSI, MISO, RST et SD restent sur le connecteur et ne sont pas câblés au Mega.
 
+## Cellule vers le HX711
+
+La cellule est de type S. Le firmware lit le canal A du HX711, gain 128. B+ et B− ne sont pas utilisés.
+
+Le firmware ne nomme pas les couleurs du câble. C'est le marquage de la cellule qui compte. Les couleurs habituelles de ces cellules, s'il n'y a pas d'autre légende, sont ci-dessous.
+
+| Câble habituel | Borne du HX711 |
+| --- | --- |
+| Rouge | E+ |
+| Noir | E− |
+| Vert | A+ |
+| Blanc | A− |
+
+## HX711 vers le Mega
+
+Ce sont les broches de `BOARD_MEGA` dans `forsal/forsal.ino`.
+
+| Borne du HX711 | Mega |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | D4 |
+| SCK (PD_SCK) | D5 |
+
 ## Connexion à l'Uno
 
 `BOARD_UNO` est dans le code comme câblage de référence. Le sketch compilé aujourd'hui est celui du Mega. Pour utiliser ce tableau, laissez seul `BOARD_UNO` actif.
@@ -53,3 +77,14 @@ SCK, SS, MOSI, MISO, RST et SD restent sur le connecteur et ne sont pas câblés
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST et SD ne sont pas câblés à l'Uno non plus. Cette compilation n'inclut pas la microSD.
+
+## HX711 vers l'Uno
+
+Même cellule et mêmes bornes du module. Les broches sont celles de `BOARD_UNO`.
+
+| Borne du HX711 | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |

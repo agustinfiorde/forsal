@@ -35,3 +35,27 @@ Fastvaren gir en Arduino-pinne bare til signalene den bruker. På EXP1 er det 5V
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST og SD blir på kontakten og kobles ikke til Uno. Denne kompileringen har ikke microSD.
+
+## Celle til HX711
+
+Cellen er av S-type. Fastvaren leser kanal A på HX711, med forsterkning 128. B+ og B− brukes ikke.
+
+Fastvaren navngir ikke ledningsfargene. Merkingen på cellen gjelder. Vanlig fargebruk for disse cellene, når cellen ikke har en annen merking, står under.
+
+| Vanlig ledning | HX711-terminal |
+| --- | --- |
+| Rød | E+ |
+| Svart | E− |
+| Grønn | A+ |
+| Hvit | A− |
+
+## HX711 til Uno
+
+Pinnene er de i `BOARD_UNO`.
+
+| HX711-terminal | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |

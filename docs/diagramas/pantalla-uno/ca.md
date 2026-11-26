@@ -35,3 +35,27 @@ El firmware només assigna un pin d'Arduino als senyals que fa servir. A EXP1 s�
 | Encoder B | D3 |
 
 SCK, SS, MOSI, MISO, RST i SD queden al connector i no es cablegen a l'Uno. Aquesta compilació no inclou la microSD.
+
+## Cèl·lula a l'HX711
+
+La cèl·lula és de tipus S. El firmware llegeix el canal A de l'HX711, amb guany 128. B+ i B− no es fan servir.
+
+El firmware no anomena els colors del cable. Mana la serigrafia de la cèl·lula. La convenció habitual d'aquestes cèl·lules, si no porta una altra llegenda, és la de sota.
+
+| Cable habitual | Terminal de l'HX711 |
+| --- | --- |
+| Vermell | E+ |
+| Negre | E− |
+| Verd | A+ |
+| Blanc | A− |
+
+## HX711 a l'Uno
+
+Els pins són els de `BOARD_UNO`.
+
+| Terminal de l'HX711 | Uno |
+| --- | --- |
+| VCC | 5V |
+| GND | GND |
+| DT (DOUT) | A0 |
+| SCK (PD_SCK) | A1 |
