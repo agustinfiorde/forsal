@@ -1,5 +1,37 @@
 # Pantalla 12864 al Arduino Uno
 
-**Español** · [English](../pantalla-mega/en.md) · [Português](../pantalla-mega/pt.md) · [Català](../pantalla-mega/ca.md) · [Norsk](../pantalla-mega/no.md) · [Deutsch](../pantalla-mega/de.md) · [Français](../pantalla-mega/fr.md) · [Hindi](../pantalla-mega/hi.md)
+**Español** · [English](en.md) · [Português](pt.md) · [Català](ca.md) · [Norsk](no.md) · [Deutsch](de.md) · [Français](fr.md) · [Hindi](hi.md)
 
-El diagrama de EXP1 y EXP2, y las dos tablas de cableado, están en [pantalla-mega](../pantalla-mega/).
+Los conectores están en la orientación confirmada: EXP1 y EXP2 girados 180 grados respecto del dibujo de BigTreeTech. Cada celda es un pin del conector de la pantalla.
+
+El firmware solo asigna pin de Arduino a las señales que usa. En EXP1 son 5V, GND, reloj, datos, CS, click y buzzer. En EXP2 son GND, encoder A y encoder B. El resto figura con su nombre en el conector y no va a un pin del Uno.
+
+## EXP1
+
+| Click | CS | — | — | 5V |
+| --- | --- | --- | --- | --- |
+| Buzzer | DATA | CLK | — | GND |
+
+## EXP2
+
+| SCK | SS | MOSI | RST | — |
+| --- | --- | --- | --- | --- |
+| MISO | Encoder A | Encoder B | SD | GND |
+
+## Conexión al Uno
+
+`BOARD_UNO` está en el código como cableado de referencia. El sketch que compila hoy es el del Mega. Para usar esta tabla hay que dejar activo solo `BOARD_UNO`. El cableado del Mega está en [pantalla-mega](../pantalla-mega/).
+
+| Señal | Uno |
+| --- | --- |
+| 5V | 5V |
+| GND | GND |
+| CLK | D13 |
+| DATA | D11 |
+| CS | D10 |
+| Click | D4 |
+| Buzzer | D5 |
+| Encoder A | D2 |
+| Encoder B | D3 |
+
+SCK, SS, MOSI, MISO, RST y SD quedan en el conector y no se cablean al Uno. Esta compilación no incluye la microSD.
