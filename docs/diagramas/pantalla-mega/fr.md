@@ -4,7 +4,7 @@
 
 Les connecteurs sont dans l'orientation confirmée : EXP1 et EXP2 tournés de 180 degrés par rapport au dessin BigTreeTech. Chaque case est une broche du connecteur de l'écran.
 
-Le firmware n'attribue une broche Arduino qu'aux signaux qu'il utilise. Sur EXP1 : 5V, GND, horloge, données, CS, clic et buzzer. Sur EXP2 : GND, encodeur A et encodeur B. Les autres noms restent sur le connecteur et ne vont pas vers une broche du Mega ni de l'Uno.
+Le firmware n'attribue une broche Arduino qu'aux signaux qu'il utilise. Sur EXP1 : 5V, GND, horloge, données, CS, clic et buzzer. Sur EXP2 : GND, encodeur A et encodeur B. Les autres noms restent sur le connecteur et ne vont pas vers une broche du Mega.
 
 ## EXP1
 
@@ -59,32 +59,3 @@ Ce sont les broches de `BOARD_MEGA` dans `forsal/forsal.ino`.
 | GND | GND |
 | DT (DOUT) | D4 |
 | SCK (PD_SCK) | D5 |
-
-## Connexion à l'Uno
-
-`BOARD_UNO` est dans le code comme câblage de référence. Le sketch compilé aujourd'hui est celui du Mega. Pour utiliser ce tableau, laissez seul `BOARD_UNO` actif.
-
-| Signal | Uno |
-| --- | --- |
-| 5V | 5V |
-| GND | GND |
-| CLK | D13 |
-| DATA | D11 |
-| CS | D10 |
-| Click | D4 |
-| Buzzer | D5 |
-| Encoder A | D2 |
-| Encoder B | D3 |
-
-SCK, SS, MOSI, MISO, RST et SD ne sont pas câblés à l'Uno non plus. Cette compilation n'inclut pas la microSD.
-
-## HX711 vers l'Uno
-
-Même cellule et mêmes bornes du module. Les broches sont celles de `BOARD_UNO`.
-
-| Borne du HX711 | Uno |
-| --- | --- |
-| VCC | 5V |
-| GND | GND |
-| DT (DOUT) | A0 |
-| SCK (PD_SCK) | A1 |

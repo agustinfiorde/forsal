@@ -4,7 +4,7 @@
 
 Kontaktene vises i den bekreftede retningen: EXP1 og EXP2 er snudd 180 grader i forhold til tegningen fra BigTreeTech. Hver rute er en pinne på skjermkontakten.
 
-Fastvaren gir en Arduino-pinne bare til signalene den bruker. På EXP1 er det 5V, GND, klokke, data, CS, klikk og summer. På EXP2 er det GND, enkoder A og enkoder B. De andre navnene blir på kontakten og går ikke til en pinne på Mega eller Uno.
+Fastvaren gir en Arduino-pinne bare til signalene den bruker. På EXP1 er det 5V, GND, klokke, data, CS, klikk og summer. På EXP2 er det GND, enkoder A og enkoder B. De andre navnene blir på kontakten og går ikke til en pinne på Mega.
 
 ## EXP1
 
@@ -59,32 +59,3 @@ Dette er pinnene til `BOARD_MEGA` i `forsal/forsal.ino`.
 | GND | GND |
 | DT (DOUT) | D4 |
 | SCK (PD_SCK) | D5 |
-
-## Kobling til Uno
-
-`BOARD_UNO` ligger i koden som en referansekobling. Sketchen som kompileres i dag er Mega-versjonen. For å bruke denne tabellen, la bare `BOARD_UNO` stå aktiv.
-
-| Signal | Uno |
-| --- | --- |
-| 5V | 5V |
-| GND | GND |
-| CLK | D13 |
-| DATA | D11 |
-| CS | D10 |
-| Click | D4 |
-| Buzzer | D5 |
-| Encoder A | D2 |
-| Encoder B | D3 |
-
-SCK, SS, MOSI, MISO, RST og SD kobles heller ikke til Uno. Denne kompileringen har ikke microSD.
-
-## HX711 til Uno
-
-Samme celle og samme terminaler på modulen. Pinnene er de i `BOARD_UNO`.
-
-| HX711-terminal | Uno |
-| --- | --- |
-| VCC | 5V |
-| GND | GND |
-| DT (DOUT) | A0 |
-| SCK (PD_SCK) | A1 |

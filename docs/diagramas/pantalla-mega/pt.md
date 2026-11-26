@@ -4,7 +4,7 @@
 
 Os conectores estão na orientação confirmada: EXP1 e EXP2 girados 180 graus em relação ao desenho da BigTreeTech. Cada célula é um pino do conector da tela.
 
-O firmware só atribui um pino do Arduino aos sinais que usa. No EXP1 são 5V, GND, relógio, dados, CS, clique e buzzer. No EXP2 são GND, encoder A e encoder B. Os outros nomes ficam no conector e não vão a um pino do Mega nem do Uno.
+O firmware só atribui um pino do Arduino aos sinais que usa. No EXP1 são 5V, GND, relógio, dados, CS, clique e buzzer. No EXP2 são GND, encoder A e encoder B. Os outros nomes ficam no conector e não vão a um pino do Mega.
 
 ## EXP1
 
@@ -59,32 +59,3 @@ Estes são os pinos de `BOARD_MEGA` em `forsal/forsal.ino`.
 | GND | GND |
 | DT (DOUT) | D4 |
 | SCK (PD_SCK) | D5 |
-
-## Ligação ao Uno
-
-`BOARD_UNO` está no código como ligação de referência. O sketch que compila hoje é o do Mega. Para usar esta tabela, deixe ativo só `BOARD_UNO`.
-
-| Sinal | Uno |
-| --- | --- |
-| 5V | 5V |
-| GND | GND |
-| CLK | D13 |
-| DATA | D11 |
-| CS | D10 |
-| Click | D4 |
-| Buzzer | D5 |
-| Encoder A | D2 |
-| Encoder B | D3 |
-
-SCK, SS, MOSI, MISO, RST e SD também não são ligados ao Uno. Esta compilação não inclui o microSD.
-
-## HX711 ao Uno
-
-A mesma célula e os mesmos terminais do módulo. Os pinos são os de `BOARD_UNO`.
-
-| Terminal do HX711 | Uno |
-| --- | --- |
-| VCC | 5V |
-| GND | GND |
-| DT (DOUT) | A0 |
-| SCK (PD_SCK) | A1 |

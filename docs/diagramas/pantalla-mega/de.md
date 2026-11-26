@@ -4,7 +4,7 @@
 
 Die Stecker stehen in der bestätigten Ausrichtung: EXP1 und EXP2 um 180 Grad gegenüber der Zeichnung von BigTreeTech gedreht. Jede Zelle ist ein Pin des Display-Steckers.
 
-Die Firmware vergibt einen Arduino-Pin nur an die Signale, die sie benutzt. An EXP1 sind das 5V, GND, Takt, Daten, CS, Klick und Summer. An EXP2 sind das GND, Encoder A und Encoder B. Die übrigen Namen bleiben am Stecker und gehen nicht an einen Pin des Mega oder des Uno.
+Die Firmware vergibt einen Arduino-Pin nur an die Signale, die sie benutzt. An EXP1 sind das 5V, GND, Takt, Daten, CS, Klick und Summer. An EXP2 sind das GND, Encoder A und Encoder B. Die übrigen Namen bleiben am Stecker und gehen nicht an einen Pin des Mega.
 
 ## EXP1
 
@@ -59,32 +59,3 @@ Das sind die Pins von `BOARD_MEGA` in `forsal/forsal.ino`.
 | GND | GND |
 | DT (DOUT) | D4 |
 | SCK (PD_SCK) | D5 |
-
-## Anschluss an den Uno
-
-`BOARD_UNO` steht im Code als Referenzverdrahtung. Der Sketch, der heute kompiliert, ist der des Mega. Für diese Tabelle darf nur `BOARD_UNO` aktiv sein.
-
-| Signal | Uno |
-| --- | --- |
-| 5V | 5V |
-| GND | GND |
-| CLK | D13 |
-| DATA | D11 |
-| CS | D10 |
-| Click | D4 |
-| Buzzer | D5 |
-| Encoder A | D2 |
-| Encoder B | D3 |
-
-SCK, SS, MOSI, MISO, RST und SD werden auch nicht an den Uno geführt. Diese Fassung enthält keine microSD.
-
-## HX711 zum Uno
-
-Dieselbe Zelle und dieselben Klemmen des Moduls. Die Pins sind die von `BOARD_UNO`.
-
-| HX711-Klemme | Uno |
-| --- | --- |
-| VCC | 5V |
-| GND | GND |
-| DT (DOUT) | A0 |
-| SCK (PD_SCK) | A1 |
