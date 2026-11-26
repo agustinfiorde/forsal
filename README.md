@@ -1,4 +1,4 @@
-**Español** · [English](README.en.md) · [Português](README.pt.md) · [Català](README.ca.md) · [Norsk](README.no.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Hindi](README.hi.md)
+**Español** · [English](docs/en.md) · [Português](docs/pt.md) · [Català](docs/ca.md) · [Norsk](docs/no.md) · [Deutsch](docs/de.md) · [Français](docs/fr.md) · [Hindi](docs/hi.md)
 
 # Forsal
 
@@ -45,3 +45,4 @@ Para sumar otro programa:
 - LCD 12864KBA, encoder, click y buzzer en EXP1/EXP2
 - HX711 en el header de servos: datos D4, reloj D5
 - microSD de la RAMPS (CS D53) para los CSV de los ensayos de fuerza
+- Diagrama de conexión de la pantalla con el Mega: [docs/diagramas/pantalla-mega](docs/diagramas/pantalla-mega/)

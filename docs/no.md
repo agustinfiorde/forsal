@@ -1,4 +1,4 @@
-[Español](README.md) · [English](README.en.md) · [Português](README.pt.md) · [Català](README.ca.md) · **Norsk** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Hindi](README.hi.md)
+[Español](../README.md) · [English](en.md) · [Português](pt.md) · [Català](ca.md) · **Norsk** · [Deutsch](de.md) · [Français](fr.md) · [Hindi](hi.md)
 
 # Forsal
 
@@ -16,7 +16,7 @@ h = g * t^2 / 8
 
 Dette programmet er fri programvare: det kan kopieres, endres og deles under **GNU General Public License, versjon 3** (eller en senere versjon). Den som distribuerer programmet eller en endret versjon, må gjøre det under samme lisens og levere kildekoden.
 
-Hele teksten ligger i [LICENSE](LICENSE).
+Hele teksten ligger i [LICENSE](../LICENSE).
 
 Copyright (C) 2026 Forsal-forfatterne.
 
@@ -45,3 +45,4 @@ For å legge til et annet program:
 - LCD 12864KBA, enkoder, klikk og summer på EXP1/EXP2
 - HX711 på servoheaderen: data D4, klokke D5
 - microSD på RAMPS (CS D53) for CSV-filene fra krafttestene
+- Koblingsskjema for skjerm og Mega: [docs/diagramas/pantalla-mega](diagramas/pantalla-mega/)

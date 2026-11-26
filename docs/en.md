@@ -1,4 +1,4 @@
-[Español](README.md) · **English** · [Português](README.pt.md) · [Català](README.ca.md) · [Norsk](README.no.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Hindi](README.hi.md)
+[Español](../README.md) · **English** · [Português](pt.md) · [Català](ca.md) · [Norsk](no.md) · [Deutsch](de.md) · [Français](fr.md) · [Hindi](hi.md)
 
 # Forsal
 
@@ -16,7 +16,7 @@ h = g * t^2 / 8
 
 This program is free software: it can be copied, modified, and shared under the **GNU General Public License, version 3** (or any later version). Anyone who distributes the program or a modified version must do so under the same license and must provide the source code.
 
-The full text is in [LICENSE](LICENSE).
+The full text is in [LICENSE](../LICENSE).
 
 Copyright (C) 2026 the Forsal authors.
 
@@ -45,3 +45,4 @@ To add another program:
 - 12864KBA LCD, encoder, click, and buzzer on EXP1/EXP2
 - HX711 on the servo header: data D4, clock D5
 - RAMPS microSD (CS D53) for the force-test CSV files
+- Display-to-Mega wiring diagram: [docs/diagramas/pantalla-mega](diagramas/pantalla-mega/)

@@ -1,4 +1,4 @@
-[Español](README.md) · [English](README.en.md) · [Português](README.pt.md) · [Català](README.ca.md) · [Norsk](README.no.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Hindi**
+[Español](../README.md) · [English](en.md) · [Português](pt.md) · [Català](ca.md) · [Norsk](no.md) · [Deutsch](de.md) · [Français](fr.md) · **Hindi**
 
 # Forsal
 
@@ -16,7 +16,7 @@ h = g * t^2 / 8
 
 यह प्रोग्राम मुफ़्त सॉफ़्टवेयर है: इसे **GNU General Public License, संस्करण 3** (या उसके बाद के किसी संस्करण) के अंतर्गत कॉपी, बदला और बाँटा जा सकता है। जो प्रोग्राम या उसका बदला हुआ रूप बाँटे, उसे उसी लाइसेंस के अंतर्गत करना होगा और स्रोत कोड देना होगा।
 
-पूरा पाठ [LICENSE](LICENSE) में है।
+पूरा पाठ [LICENSE](../LICENSE) में है।
 
 Copyright (C) 2026 Forsal के लेखक।
 
@@ -45,3 +45,4 @@ forsal/
 - LCD 12864KBA, एनकोडर, क्लिक और बजर EXP1/EXP2 पर
 - HX711 सर्वो हेडर पर: डेटा D4, क्लॉक D5
 - बल परीक्षणों की CSV के लिए RAMPS का microSD (CS D53)
+- स्क्रीन और Mega का कनेक्शन आरेख: [docs/diagramas/pantalla-mega](diagramas/pantalla-mega/)

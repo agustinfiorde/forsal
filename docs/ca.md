@@ -1,4 +1,4 @@
-[Español](README.md) · [English](README.en.md) · [Português](README.pt.md) · **Català** · [Norsk](README.no.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Hindi](README.hi.md)
+[Español](../README.md) · [English](en.md) · [Português](pt.md) · **Català** · [Norsk](no.md) · [Deutsch](de.md) · [Français](fr.md) · [Hindi](hi.md)
 
 # Forsal
 
@@ -16,7 +16,7 @@ h = g * t^2 / 8
 
 Aquest programa és programari lliure: es pot copiar, modificar i compartir sota la **GNU General Public License, versió 3** (o qualsevol versió posterior). Qui distribueixi el programa o una versió modificada ho ha de fer sota la mateixa llicència i lliurar el codi font.
 
-El text complet és a [LICENSE](LICENSE).
+El text complet és a [LICENSE](../LICENSE).
 
 Copyright (C) 2026 els autors de Forsal.
 
@@ -45,3 +45,4 @@ Per afegir un altre programa:
 - LCD 12864KBA, encoder, clic i buzzer a EXP1/EXP2
 - HX711 a la capçalera de servos: dades D4, rellotge D5
 - microSD de la RAMPS (CS D53) per als CSV dels assajos de força
+- Diagrama de connexió de la pantalla amb el Mega: [docs/diagramas/pantalla-mega](diagramas/pantalla-mega/)
