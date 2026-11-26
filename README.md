@@ -56,8 +56,8 @@ Para sumar otro programa:
 
 ## Hardware de referencia
 
-- Arduino Mega 2560 en RAMPS 1.4 (`BOARD_RAMPS_MEGA`)
-- LCD 12864KBA, encoder, click y buzzer en EXP1/EXP2
-- HX711 en el header de servos: datos D4, reloj D5
-- microSD de la RAMPS (CS D53) para los CSV de los ensayos de fuerza
-- Diagrama de conexión de la pantalla con el Mega: [docs/diagramas/pantalla-mega](docs/diagramas/pantalla-mega/)
+La pantalla y el HX711 se cablean directo al Arduino. El sketch compilado usa los pines del Mega (`BOARD_RAMPS_MEGA`). El Uno está en el código como cableado de referencia (`BOARD_UNO`).
+
+- Pantalla 12864 al Mega: [docs/diagramas/pantalla-mega](docs/diagramas/pantalla-mega/)
+- Pantalla 12864 al Uno: [docs/diagramas/pantalla-uno](docs/diagramas/pantalla-uno/)
+- Celda de carga, HX711 y Mega: [docs/diagramas/hx711](docs/diagramas/hx711/)
