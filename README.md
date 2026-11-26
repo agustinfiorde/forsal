@@ -1,3 +1,5 @@
+**Español** · [English](README.en.md) · [Português](README.pt.md) · [Català](README.ca.md) · [Norsk](README.no.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Hindi](README.hi.md)
+
 # Forsal
 
 Firmware de la tesis: medidor de salto y de fuerza.
