@@ -1,6 +1,21 @@
-**Español** · [English](docs/en.md) · [Português](docs/pt.md) · [Català](docs/ca.md) · [Norsk](docs/no.md) · [Deutsch](docs/de.md) · [Français](docs/fr.md) · [Hindi](docs/hi.md)
-
 # Forsal
+
+### 🌍 Traducciones
+
+<table>
+<tr>
+  <td><a href="//github.com/agustinfiorde/forsal">Español</a></td>
+  <td><a href="//translate.google.com/translate?u=github.com/agustinfiorde/forsal&sl=auto&tl=en">English</a></td>
+  <td><a href="//translate.google.com/translate?u=github.com/agustinfiorde/forsal&sl=auto&tl=pt">Português</a></td>
+  <td><a href="//translate.google.com/translate?u=github.com/agustinfiorde/forsal&sl=auto&tl=ca">Català</a></td>
+</tr>
+<tr>
+  <td><a href="//translate.google.com/translate?u=github.com/agustinfiorde/forsal&sl=auto&tl=no">Norsk</a></td>
+  <td><a href="//translate.google.com/translate?u=github.com/agustinfiorde/forsal&sl=auto&tl=de">Deutsch</a></td>
+  <td><a href="//translate.google.com/translate?u=github.com/agustinfiorde/forsal&sl=auto&tl=fr">Français</a></td>
+  <td><a href="//translate.google.com/translate?u=github.com/agustinfiorde/forsal&sl=auto&tl=hi">हिन्दी</a></td>
+</tr>
+</table>
 
 Firmware de la tesis: medidor de salto y de fuerza.
 
