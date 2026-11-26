@@ -1,21 +1,6 @@
 # Celda de carga, HX711 y Mega
 
-### 🌍 Traducciones
-
-<table>
-<tr>
-  <td><a href="//github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">Español</a></td>
-  <td><a href="//translate.google.com/translate?sl=auto&tl=en&u=https://github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">English</a></td>
-  <td><a href="//translate.google.com/translate?sl=auto&tl=pt&u=https://github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">Português</a></td>
-  <td><a href="//translate.google.com/translate?sl=auto&tl=ca&u=https://github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">Català</a></td>
-</tr>
-<tr>
-  <td><a href="//translate.google.com/translate?sl=auto&tl=no&u=https://github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">Norsk</a></td>
-  <td><a href="//translate.google.com/translate?sl=auto&tl=de&u=https://github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">Deutsch</a></td>
-  <td><a href="//translate.google.com/translate?sl=auto&tl=fr&u=https://github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">Français</a></td>
-  <td><a href="//translate.google.com/translate?sl=auto&tl=hi&u=https://github.com/agustinfiorde/forsal/blob/main/docs/diagramas/hx711/README.md">हिन्दी</a></td>
-</tr>
-</table>
+**Español** · [English](en.md) · [Português](pt.md) · [Català](ca.md) · [Norsk](no.md) · [Deutsch](de.md) · [Français](fr.md) · [Hindi](hi.md)
 
 La celda es de tipo S. El firmware lee el canal A del HX711, con ganancia 128. B+ y B− no se usan.
 
