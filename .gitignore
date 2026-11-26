@@ -1,0 +1,25 @@
+# Compilados de Arduino
+*.hex
+*.elf
+*.eep
+*.bin
+*.lss
+*.sym
+build/
+.pio/
+
+# IDE
+.vscode/
+.idea/
+
+# Secretos
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Sistema
+Thumbs.db
+Desktop.ini
+.DS_Store

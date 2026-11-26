@@ -1,0 +1,45 @@
+# Forsal
+
+Firmware de la tesis: medidor de salto y de fuerza.
+
+Placa Arduino Mega 2560 sobre RAMPS 1.4, pantalla 12864 (ST7920), encoder, buzzer, colchoneta de contacto y celda de carga HX711.
+
+La altura del salto sale solo del tiempo de vuelo y de g:
+
+```text
+h = g * t^2 / 8
+```
+
+## Licencia
+
+Este programa es software libre: se puede copiar, modificar y compartir bajo la **GNU General Public License, versión 3** (o cualquier versión posterior). Quien distribuya el programa o una versión modificada tiene que hacerlo bajo la misma licencia y entregar el código fuente.
+
+El texto completo está en [LICENSE](LICENSE).
+
+Copyright (C) 2026 los autores de Forsal.
+
+## Sketches
+
+Cada programa de Arduino va en su propia carpeta, con el mismo nombre que el archivo `.ino`.
+
+```text
+forsal/
+  forsal.ino    firmware Forsal 1.0
+```
+
+Para abrir el firmware: Arduino IDE → Archivo → Abrir → `forsal/forsal.ino`.
+
+Biblioteca externa: [U8g2](https://github.com/olikraus/U8g2). `EEPROM`, `SPI` y `SD` vienen con el núcleo de Arduino para Mega.
+
+Para sumar otro programa:
+
+1. Crear una carpeta con el nombre del sketch.
+2. Poner adentro `nombre.ino` (el archivo y la carpeta se llaman igual).
+3. Copiar al principio el aviso de la GNU GPL que está en `forsal.ino`.
+
+## Hardware de referencia
+
+- Arduino Mega 2560 en RAMPS 1.4 (`BOARD_RAMPS_MEGA`)
+- LCD 12864KBA, encoder, click y buzzer en EXP1/EXP2
+- HX711 en el header de servos: datos D4, reloj D5
+- microSD de la RAMPS (CS D53) para los CSV de los ensayos de fuerza
