@@ -48,10 +48,14 @@
   The HX711 data pin is D4 and the clock pin is D5, wired directly.
   The sensor is an S-type load cell, not a force plate. Calibration
   zeros it with no load, then uses a known mass. Guessing that mass
-  only scales the newtons; it does not invert them. The HX711 count is
+  only scales the newtons; it does not invert them. The built-in
+  scale is the line through 5.5 kg at 107300 counts, 10.5 kg at
+  176500 and 15.5 kg at 243100. That line is 13580 counts per kg
+  and crosses zero at 33043. A new tare and mass from the menu
+  replace it. The HX711 count is
   signed and is often negative in one direction; that count is not a
-  negative force. A force test zeros the cell again at the starting
-  click, so the cell must be unloaded then. Newtons are the magnitude
+  negative force. A force test keeps the calibration zero, so a mass
+  already hanging is part of the reading. Newtons are the magnitude
   of the change from that zero times the configured g. History also
   shows kilogram-force:
   1 kgf = 9.80665 N, so kgf = N / 9.80665. A finished test is stored
@@ -292,7 +296,7 @@ static char lineBuf[32];
 // Encoder step is 0.002, so 9.832, 9.806, 9.784, 9.780, 9.774,
 // 9.770, and 9.768 all land exactly. Full travel is 32 detents.
 // Correction factor in hundredths. 100 = 1.00. Not applied to height.
-static int16_t gMilli = 9810;
+static int16_t gMilli = 9792;
 static int16_t factorHundredths = 100;
 static const int16_t G_MIN = 9768;
 static const int16_t G_MAX = 9832;
@@ -577,7 +581,7 @@ static const int EEPROM_CELL = 340;
 static const int EEPROM_CAL_KG = 328;
 static const int EEPROM_MOUNTS = 324;
 static const int EEPROM_FORCE = 360;
-static const uint16_t CELL_MAGIC = 0x4331;
+static const uint16_t CELL_MAGIC = 0x4335;
 static const uint16_t CAL_KG_MAGIC = 0x4B32;
 static const uint16_t CAL_KG_MAGIC_V1 = 0x4B31;
 static const uint16_t MOUNTS_MAGIC = 0x4D31;
@@ -603,14 +607,22 @@ struct ForceRecord {
   uint16_t meanN;
 };
 
-static int32_t cellOffset = 0;
-static int32_t countsPerKg = 0;
+// Least squares through 5.5 kg at 107300, 10.5 kg at 176500
+// and 15.5 kg at 243100. Slope 13580 counts per kg.
+// Zero at 33043 counts.
+static const int32_t CELL_OFFSET_0 = 33043;
+static const int32_t CELL_PER_KG_0 = 13580;
+static int32_t cellOffset = CELL_OFFSET_0;
+static int32_t countsPerKg = CELL_PER_KG_0;
 static int32_t cellRaw = 0;
+static int32_t rawPeriod = 0;
+static bool rawPeriodOn = false;
 static uint32_t cellLastMs = 0;
 static bool cellSeen = false;
 static int32_t rawPeak = 0;
 static uint16_t cellN = 0;
-static bool cellCalibrated = false;
+static uint16_t cellDeci = 0;
+static bool cellCalibrated = true;
 static uint8_t cellPhase = CELL_READY;
 static uint8_t cellSel = 0;
 static uint8_t forceSeconds = 10;
@@ -618,6 +630,9 @@ static bool editingForceTime = false;
 static uint32_t forceUntil = 0;
 static uint32_t forceStartMs = 0;
 static uint16_t forcePeak = 0;
+static uint16_t forceLast = 0;
+static uint16_t forceLastDeci = 0;
+static int32_t forceLiveRaw = 0;
 static uint32_t forceSum = 0;
 static uint16_t forceSamples = 0;
 static bool forceSaved = false;
@@ -635,7 +650,7 @@ static uint8_t forceDetail = 0;
 static uint8_t forceMenuSel = 0;
 static uint8_t calPhase = CAL_TARE;
 static uint8_t calSel = 0;
-static uint16_t calDeciKg = 100;
+static uint16_t calDeciKg = 105;
 static const uint16_t CAL_DECI_MIN = 1;
 static const uint16_t CAL_DECI_MAX = 1000;
 static bool editingCalKg = false;
@@ -671,10 +686,12 @@ static SecHead secHead[SEC_SLOTS];
 static bool secAccOpen = false;
 static uint8_t secAcc = 0;
 static uint16_t secAccN = 0;
-static uint32_t secAccSumN = 0;
-static uint16_t secAccPeakN = 0;
-static int32_t secAccSumRaw = 0;
-static int32_t secAccPeakRaw = 0;
+
+// One second of raw counts. Newtons and kilogram-force are computed
+// from these centers when the test ends.
+static const uint8_t SEC_BUF = 100;
+static int32_t secBufR[SEC_BUF];
+static int32_t secScratch[SEC_BUF];
 
 static void sdInit(bool ignoreDetect);
 static bool formatSd();
@@ -1714,7 +1731,8 @@ static const char* menuTitle() {
   return tr(TX_MENU);
 }
 
-// Forsal mark: simplified outline of Mendoza province, north up.
+// Forsal mark: Mendoza province outline, north up, traced from the logo.
+// Fits under the title bar on the 128x64 panel.
 static void drawSplash() {
   u8g2.clearBuffer();
   u8g2.setFont(u8g2_font_6x12_tf);
@@ -1724,12 +1742,16 @@ static void drawSplash() {
 
   u8g2.setDrawColor(1);
   static const uint8_t mx[] = {
-    52, 57, 64, 70, 70, 76, 76, 73, 75, 72, 68, 62, 51, 51
+    76, 78, 78, 77, 76, 69, 66, 67, 66, 64, 62, 60, 59, 57, 56,
+    55, 52, 52, 52, 50, 51, 52, 51, 53, 55, 54, 54, 55, 54, 52,
+    51, 54, 55, 58, 61, 66, 67, 68, 70, 72, 72, 72, 76, 75, 76
   };
   static const uint8_t my[] = {
-    26, 19, 18, 19, 23, 23, 32, 37, 42, 48, 54, 62, 52, 36
+    38, 40, 43, 48, 49, 49, 49, 60, 62, 61, 60, 59, 60, 60, 57,
+    56, 53, 50, 48, 45, 42, 41, 39, 37, 34, 32, 30, 29, 28, 24,
+    22, 21, 18, 17, 19, 16, 18, 17, 18, 21, 24, 28, 31, 34, 35
   };
-  const uint8_t n = 14;
+  const uint8_t n = sizeof(mx);
   for (uint8_t i = 0; i < n; i++) {
     uint8_t j = (uint8_t)((i + 1) % n);
     u8g2.drawLine(mx[i], my[i], mx[j], my[j]);
@@ -2188,19 +2210,84 @@ static bool readCellRaw(int32_t* out) {
   return true;
 }
 
-static bool averageCell(int32_t* out, uint8_t need) {
+static void sortCounts(int32_t* src, uint8_t n) {
+  for (uint8_t i = 1; i < n; i++) {
+    int32_t v = src[i];
+    int8_t j = (int8_t)i - 1;
+    while (j >= 0 && src[j] > v) {
+      src[j + 1] = src[j];
+      j--;
+    }
+    src[j + 1] = v;
+  }
+}
+
+static int32_t rawHold = 0;
+static int32_t rawPend = 0;
+static uint8_t rawAgree = 0;
+static bool rawHoldOn = false;
+
+// A failed read is often 0, or a full-scale code. A drop of thousands of
+// counts toward zero is the same kind of miss. Six repeats are a real change.
+static bool keepRaw(int32_t raw) {
+  if (raw == -8388608L || raw == 8388607L) return false;
+  if (raw > -5000 && raw < 5000) return false;
+  if (!rawHoldOn) {
+    rawHold = raw;
+    rawHoldOn = true;
+    rawAgree = 0;
+    return true;
+  }
+  int32_t d = raw - rawHold;
+  if (d < 0) d = -d;
+  if (d <= 2500) {
+    rawHold = raw;
+    rawAgree = 0;
+    return true;
+  }
+  int32_t p = raw - rawPend;
+  if (p < 0) p = -p;
+  if (rawAgree == 0 || p > 2500) {
+    rawPend = raw;
+    rawAgree = 1;
+    return false;
+  }
+  rawAgree++;
+  if (rawAgree < 6) return false;
+  rawHold = raw;
+  rawAgree = 0;
+  return true;
+}
+
+static int32_t medAvgOf(int32_t* src, uint8_t n) {
+  if (n == 0) return 0;
+  sortCounts(src, n);
+  if (n < 4) {
+    if ((n & 1) == 0) return (src[n / 2 - 1] + src[n / 2]) / 2;
+    return src[n / 2];
+  }
+  uint8_t first = (uint8_t)((n + 2) / 4);
+  uint8_t last = (uint8_t)(n - first - 1);
   int32_t sum = 0;
+  uint8_t count = 0;
+  for (uint8_t i = first; i <= last; i++) {
+    sum += src[i];
+    count++;
+  }
+  return sum / count;
+}
+
+static bool averageCell(int32_t* out, uint8_t need) {
+  if (need > 16) need = 16;
+  int32_t buf[16];
   uint8_t n = 0;
   uint32_t t0 = millis();
-  while (n < need && (uint32_t)(millis() - t0) < 1500UL) {
+  while (n < need && (uint32_t)(millis() - t0) < 2500UL) {
     int32_t raw;
-    if (readCellRaw(&raw)) {
-      sum += raw;
-      n++;
-    }
+    if (readCellRaw(&raw) && keepRaw(raw)) buf[n++] = raw;
   }
   if (n < 4) return false;
-  *out = sum / n;
+  *out = medAvgOf(buf, n);
   return true;
 }
 
@@ -2209,15 +2296,29 @@ static bool averageCell(int32_t* out, uint8_t need) {
 // a push that drives the count up and a push that drives it down both
 // rise as the cell leaves the zero. A guessed calibration mass only
 // changes this slope.
-static uint16_t forceNewtons(int32_t raw) {
+static uint16_t forceFromRaw(int32_t raw, bool tenths) {
   if (!cellCalibrated || countsPerKg == 0) return 0;
   float delta = (float)(raw - cellOffset);
   float per = (float)countsPerKg;
   if (delta < 0.0f) delta = -delta;
   if (per < 0.0f) per = -per;
   float n = (delta / per) * ((float)gMilli / 1000.0f) * (float)mounts;
-  if (n > 30000.0f) n = 30000.0f;
+  if (tenths) n *= 10.0f;
+  float cap = tenths ? 65535.0f : 30000.0f;
+  if (n > cap) n = cap;
   return (uint16_t)(n + 0.5f);
+}
+
+static uint16_t forceNewtons(int32_t raw) {
+  return forceFromRaw(raw, false);
+}
+
+static uint16_t forceDeci(int32_t raw) {
+  return forceFromRaw(raw, true);
+}
+
+static void formatDeciN(char* dst, size_t n, uint16_t deci) {
+  snprintf(dst, n, "%u.%u N", (unsigned)(deci / 10), (unsigned)(deci % 10));
 }
 
 static void formatForce(char* dst, size_t n, const char* label, uint16_t newtons) {
@@ -2339,8 +2440,10 @@ static void loadCellCal() {
   } g;
   EEPROM.get(EEPROM_CELL, g);
   if (g.magic != CELL_MAGIC || g.perKg == 0) {
-    cellCalibrated = false;
-    countsPerKg = 0;
+    cellOffset = CELL_OFFSET_0;
+    countsPerKg = CELL_PER_KG_0;
+    cellCalibrated = true;
+    saveCellCal();
     return;
   }
   cellOffset = g.offset;
@@ -2513,10 +2616,6 @@ static void sdFinishLog(uint16_t order) {
 
 static void resetSecAcc() {
   secAccN = 0;
-  secAccSumN = 0;
-  secAccPeakN = 0;
-  secAccSumRaw = 0;
-  secAccPeakRaw = 0;
 }
 
 static void clearSecRam() {
@@ -2531,22 +2630,84 @@ static void clearSecRam() {
   resetSecAcc();
 }
 
+static int32_t scratchCenter(uint8_t n) {
+  return medAvgOf(secScratch, n);
+}
+
+static int32_t bufferCenterR() {
+  if (secAccN == 0) return 0;
+  uint8_t n = (secAccN > SEC_BUF) ? SEC_BUF : (uint8_t)secAccN;
+  for (uint8_t i = 0; i < n; i++) secScratch[i] = secBufR[i];
+  return scratchCenter(n);
+}
+
+static int32_t secondShowRaw() {
+  if ((secAccN >= 5 || secUsed == 0) && secAccN > 0) return bufferCenterR();
+  if (secUsed > 0) return secMeanRaw[secUsed - 1];
+  return forceLiveRaw;
+}
+
+static void convertForce() {
+  if (secUsed == 0) {
+    forcePeak = 0;
+    forceSum = 0;
+    forceSamples = 0;
+    return;
+  }
+  uint32_t sum = 0;
+  uint16_t peak = 0;
+  int32_t prev = 0;
+  for (uint8_t i = 0; i < secUsed; i++) {
+    if (secMeanRaw[i] == 0 && prev != 0) {
+      secMeanRaw[i] = prev;
+      secPeakRaw[i] = prev;
+    }
+    if (secMeanRaw[i] != 0) prev = secMeanRaw[i];
+    uint16_t n = forceNewtons(secMeanRaw[i]);
+    secMeanN[i] = n;
+    secPeakN[i] = n;
+    sum += n;
+    if (n > peak) peak = n;
+  }
+  forcePeak = peak;
+  forceSum = sum;
+  forceSamples = secUsed;
+  forceLast = secMeanN[secUsed - 1];
+  forceLastDeci = forceDeci(secMeanRaw[secUsed - 1]);
+  memset(forceWave, 0, sizeof(forceWave));
+  memset(forceHit, 0, sizeof(forceHit));
+  uint8_t spanSec = forceSeconds;
+  if (spanSec < secUsed) spanSec = secUsed;
+  if (spanSec == 0) spanSec = 1;
+  for (uint8_t i = 0; i < secUsed; i++) {
+    uint32_t begin = (uint32_t)i * FORCE_BINS / spanSec;
+    uint32_t end = (uint32_t)(i + 1) * FORCE_BINS / spanSec;
+    if (end <= begin) end = begin + 1;
+    if (end > FORCE_BINS) end = FORCE_BINS;
+    for (uint32_t b = begin; b < end; b++) {
+      forceWave[b] = secMeanN[i];
+      forceHit[b] = 1;
+    }
+  }
+}
+
 static void commitSecond(uint8_t sec) {
   if (sec >= SEC_MAX) {
     resetSecAcc();
     return;
   }
   if (secAccN == 0) return;
-  secSamples[sec] = (secAccN > 255) ? 255 : (uint8_t)secAccN;
-  secMeanN[sec] = (uint16_t)(secAccSumN / secAccN);
-  secPeakN[sec] = secAccPeakN;
-  secMeanRaw[sec] = secAccSumRaw / (int32_t)secAccN;
-  secPeakRaw[sec] = secAccPeakRaw;
+  uint8_t n = (secAccN > SEC_BUF) ? SEC_BUF : (uint8_t)secAccN;
+  secSamples[sec] = n;
+  secMeanRaw[sec] = bufferCenterR();
+  secPeakRaw[sec] = secMeanRaw[sec];
+  secMeanN[sec] = 0;
+  secPeakN[sec] = 0;
   if ((uint8_t)(sec + 1) > secUsed) secUsed = (uint8_t)(sec + 1);
   resetSecAcc();
 }
 
-static void noteSecond(uint16_t n, int32_t raw, uint32_t elapsed) {
+static void noteSecond(int32_t raw, uint32_t elapsed) {
   uint32_t sec32 = elapsed / 1000UL;
   if (forceSeconds > 0 && sec32 >= forceSeconds) sec32 = (uint32_t)forceSeconds - 1;
   if (sec32 >= SEC_MAX) sec32 = SEC_MAX - 1;
@@ -2556,15 +2717,21 @@ static void noteSecond(uint16_t n, int32_t raw, uint32_t elapsed) {
     secAcc = sec;
   } else if (sec != secAcc) {
     commitSecond(secAcc);
+    if (sec > (uint8_t)(secAcc + 1)) {
+      int32_t held = secMeanRaw[secAcc];
+      if (held != 0) {
+        for (uint8_t g = (uint8_t)(secAcc + 1); g < sec && g < SEC_MAX; g++) {
+          secMeanRaw[g] = held;
+          secPeakRaw[g] = held;
+        }
+        if (sec > secUsed && sec <= SEC_MAX) secUsed = sec;
+      }
+    }
     secAcc = sec;
   }
-  secAccSumN += n;
-  if (secAccN < 65535) secAccN++;
-  if (n >= secAccPeakN) {
-    secAccPeakN = n;
-    secAccPeakRaw = raw;
-  }
-  secAccSumRaw += raw;
+  if (secAccN >= SEC_BUF) return;
+  secBufR[secAccN] = raw;
+  secAccN++;
 }
 
 static void clearForceHistory() {
@@ -2596,22 +2763,17 @@ static void saveForceTest() {
   Serial.print(F("peak_N="));
   Serial.print(r.peakN);
   Serial.print(F(" mean_N="));
-  Serial.println(r.meanN);
+  Serial.print(r.meanN);
+  Serial.print(F(" final_N="));
+  Serial.print(forceLastDeci / 10);
+  Serial.print('.');
+  Serial.println(forceLastDeci % 10);
 }
 
-static void noteForce(uint16_t n, int32_t raw) {
-  if (n > forcePeak) forcePeak = n;
-  forceSum += n;
-  if (forceSamples < 65535) forceSamples++;
+static void noteForce(int32_t raw) {
   uint32_t elapsed = millis() - forceStartMs;
-  noteSecond(n, raw, elapsed);
-  uint32_t span = (uint32_t)forceSeconds * 1000UL;
-  if (span == 0) return;
-  if (elapsed > span) elapsed = span;
-  uint32_t idx = elapsed * FORCE_BINS / span;
-  if (idx >= FORCE_BINS) idx = FORCE_BINS - 1;
-  forceHit[idx] = 1;
-  if (n > forceWave[idx]) forceWave[idx] = n;
+  noteSecond(raw, elapsed);
+  forceLiveRaw = secondShowRaw();
 }
 
 // A bin with no sample is a missed reading, not a measured zero.
@@ -2632,19 +2794,21 @@ static void closeForceWave() {
 
 static void pollCell() {
   int32_t raw;
-  if (readCellRaw(&raw)) {
-    cellN = forceNewtons(raw);
+  if (readCellRaw(&raw) && keepRaw(raw)) {
+    rawPeriod = raw;
+    rawPeriodOn = true;
     if (screen == SCREEN_CELL_TEST && cellPhase == CELL_RUN) {
-      noteForce(cellN, raw);
-      int32_t mag = (raw >= 0) ? raw : -raw;
-      if (mag > rawPeak) rawPeak = mag;
+      noteForce(raw);
+    } else {
+      cellN = forceNewtons(raw);
+      cellDeci = forceDeci(raw);
     }
   }
   bool watch = (screen == SCREEN_CELL_CAL) ||
                (screen == SCREEN_CELL_TEST && cellPhase != CELL_RESULT);
   if (watch && (uint32_t)(millis() - cellUiMs) >= 200) {
     cellUiMs = millis();
-    if (screen == SCREEN_CELL_TEST && cellPhase == CELL_RUN) {
+    if (screen == SCREEN_CELL_TEST && cellPhase != CELL_RESULT) {
       dirty = true;
     } else {
       bool fresh = cellSeen && (uint32_t)(millis() - cellLastMs) < 1000UL;
@@ -2652,7 +2816,9 @@ static void pollCell() {
         Serial.print(F("hx="));
         Serial.print(cellRaw);
         Serial.print(F(" N="));
-        Serial.println(cellN);
+        Serial.print(cellDeci / 10);
+        Serial.print('.');
+        Serial.println(cellDeci % 10);
       } else {
         Serial.println(F("hx waiting"));
       }
@@ -2690,9 +2856,10 @@ static void leaveCell() {
 // so a push that moves toward 0 used to show fewer newtons.
 static bool tareCell(bool store) {
   int32_t raw;
-  if (!averageCell(&raw, 8)) return false;
+  if (!averageCell(&raw, 16)) return false;
   cellOffset = raw;
   cellN = 0;
+  cellDeci = 0;
   if (store && cellCalibrated && countsPerKg != 0) saveCellCal();
   Serial.print(F("tare="));
   Serial.println(cellOffset);
@@ -2700,14 +2867,10 @@ static bool tareCell(bool store) {
 }
 
 static void startForce() {
-  u8g2.clearBuffer();
-  u8g2.setFont(u8g2_font_6x12_tf);
-  drawBar(tr(TX_FORCE));
-  u8g2.setDrawColor(1);
-  u8g2.drawUTF8(4, 36, "...");
-  st7920SendFrame();
-  if (!tareCell(false)) Serial.println(F("cell no sample"));
   forcePeak = 0;
+  forceLast = 0;
+  forceLastDeci = 0;
+  forceLiveRaw = 0;
   forceSum = 0;
   forceSamples = 0;
   forceSaved = false;
@@ -2732,6 +2895,7 @@ static void finishForce() {
     commitSecond(secAcc);
     secAccOpen = false;
   }
+  convertForce();
   bool endedByTime = (int32_t)(millis() - forceUntil) >= 0;
   uint32_t span = (uint32_t)forceSeconds * 1000UL;
   uint32_t elapsed = millis() - forceStartMs;
@@ -2818,7 +2982,7 @@ static void onCellClick() {
 static void captureCal() {
   int32_t raw;
   paintCalWait();
-  if (!averageCell(&raw, 8)) {
+  if (!averageCell(&raw, 16)) {
     calMiss = true;
     Serial.println(F("cell no sample"));
     dirty = true;
@@ -2844,6 +3008,7 @@ static void captureCal() {
   cellCalibrated = true;
   saveCellCal();
   cellN = forceNewtons(raw);
+  cellDeci = forceDeci(raw);
   Serial.print(F("counts_per_kg="));
   Serial.println(countsPerKg);
   leaveCal();
@@ -3044,14 +3209,6 @@ static bool cellFresh() {
   return cellSeen && (uint32_t)(millis() - cellLastMs) < 1000UL;
 }
 
-static void formatLive(char* dst, size_t n) {
-  if (!cellFresh()) {
-    snprintf(dst, n, "%s", tr(TX_NO_DATA));
-    return;
-  }
-  formatForce(dst, n, 0, cellN);
-}
-
 static uint16_t forceSecondsLeft() {
   int32_t d = (int32_t)(forceUntil - millis());
   if (d <= 0) return 0;
@@ -3062,31 +3219,46 @@ static void drawForceBar(const char* titulo) {
   drawBar(titulo);
 }
 
+static void drawBarDeci(uint16_t deci) {
+  char buf[12];
+  formatDeciN(buf, sizeof(buf), deci);
+  u8g2.setDrawColor(0);
+  u8g2.drawUTF8(128 - 4 - u8g2.getUTF8Width(buf), 12, buf);
+  u8g2.setDrawColor(1);
+}
+
+static void drawBarRaw(int32_t raw) {
+  char buf[16];
+  snprintf(buf, sizeof(buf), "%ld", (long)raw);
+  u8g2.setDrawColor(0);
+  u8g2.drawUTF8(128 - 4 - u8g2.getUTF8Width(buf), 12, buf);
+  u8g2.setDrawColor(1);
+}
+
 static void drawCellTest() {
   u8g2.clearBuffer();
   u8g2.setFont(u8g2_font_6x12_tf);
   if (cellPhase == CELL_RUN) {
     snprintf(lineBuf, sizeof(lineBuf), "%u s", (unsigned)forceSecondsLeft());
     drawForceBar(lineBuf);
+    if (forceLiveRaw != 0) drawBarRaw(forceLiveRaw);
     u8g2.setDrawColor(1);
-    formatLive(lineBuf, sizeof(lineBuf));
-    u8g2.drawUTF8(4, 28, lineBuf);
-    formatForce(lineBuf, sizeof(lineBuf), tr(TX_PEAK), forcePeak);
-    u8g2.drawUTF8(4, 40, lineBuf);
     drawRow(3, tr(TX_CLICK_STOP), true, false, false);
   } else if (cellPhase == CELL_RESULT) {
     uint16_t mean = forceSamples ? (uint16_t)(forceSum / forceSamples) : 0;
     snprintf(lineBuf, sizeof(lineBuf), "%s %us", tr(TX_FORCE), (unsigned)forceSeconds);
     drawForceBar(lineBuf);
+    drawBarDeci(forceLastDeci);
     u8g2.setDrawColor(1);
-    formatForce(lineBuf, sizeof(lineBuf), tr(TX_PEAK), forcePeak);
+    formatNewtonKgf(lineBuf, sizeof(lineBuf), tr(TX_PEAK), forcePeak);
     drawRow(0, lineBuf, false, false, false);
-    formatForce(lineBuf, sizeof(lineBuf), tr(TX_MEAN), mean);
+    formatNewtonKgf(lineBuf, sizeof(lineBuf), tr(TX_MEAN), mean);
     drawRow(1, lineBuf, false, false, false);
     drawRow(2, tr(TX_CLICK_AGAIN), cellSel == 0, false, false);
     drawRow(3, tr(TX_BACK), cellSel == 1, false, false);
   } else {
     drawForceBar(tr(TX_FORCE));
+    if (rawPeriodOn) drawBarRaw(rawPeriod);
     u8g2.setDrawColor(1);
     snprintf(lineBuf, sizeof(lineBuf), "%s %u s", tr(TX_TIME), (unsigned)forceSeconds);
     drawRow(0, lineBuf, cellSel == 0, editingForceTime && !blinkOn, false);
@@ -3209,7 +3381,7 @@ static void drawForceData() {
   st7920SendFrame();
 }
 
-// Coarse graph of a stored per-second trace. One point is that second's peak.
+// Coarse graph of a stored per-second trace. One point is that second's center.
 static void drawSecondGraph(uint8_t slot) {
   uint8_t n = secHead[slot].seconds;
   uint16_t vmax = 0;
